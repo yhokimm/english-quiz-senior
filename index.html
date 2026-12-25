@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#115950">
+<title>하루 영어 · 단어 퀴즈</title>
+<style>
+*{box-sizing:border-box}
+html{font:20px/1.55 "Malgun Gothic",sans-serif;color:#163935;background:#f2f6f2;word-break:keep-all;overflow-wrap:anywhere}
+body{max-width:650px;margin:auto;padding:16px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:1.32rem;letter-spacing:-1px}h2{font-size:1.1rem}
+svg{vertical-align:middle;width:44px;margin-right:9px}
+button,input{font:inherit;color:inherit;border:2px solid #79938d;border-radius:14px;min-height:54px;background:white;padding:6px 12px}
+button{font-weight:700;cursor:pointer}button:active{transform:translateY(1px)}
+:focus-visible{outline:4px solid #a75300;outline-offset:2px}
+nav{margin:18px 0;border-bottom:2px solid #cadbd6;flex-wrap:nowrap}
+nav button{background:none;border:none;border-radius:0;flex:1;border-bottom:5px solid transparent;color:#49625f}
+nav [aria-pressed=true]{color:#095d52;border-color:#097361}
+#levels{display:flex;gap:8px;margin:8px 0 16px}
+#levels button{flex:1}
+#levels [aria-pressed=true],.primary{background:#115950;color:white;border-color:#115950}
+article{background:white;border:1px solid #d1dfda;border-radius:22px;padding:clamp(14px,4vw,26px);box-shadow:0 5px 15px #183e340a}
+#score{color:#14594f;background:#def2e9;border-radius:12px;padding:8px 12px;font-weight:bold}
+#sentence{font:bold 1.55rem/1.45 Arial,sans-serif;margin:20px 0 8px}
+mark{background:#ffedac;color:#553700;border-radius:6px;padding:0 5px;border-bottom:3px solid #946200}
+#meaning{font-size:1.1rem;color:#425b57;margin-bottom:22px}
+input,.primary{width:100%;font-size:1.15rem;margin-top:9px;min-height:60px}
+input::placeholder{color:#627570;font-size:1rem}
+#feedback:not(:empty){margin-top:14px;background:#fff2d9;padding:12px;border-radius:12px;color:#713d00;font-weight:bold}
+#feedback.good:not(:empty){background:#def2e9;color:#085b43}
+footer,details,#history{margin-top:16px}
+summary{cursor:pointer;min-height:52px;padding:10px 0;font-weight:bold}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:.95rem}
+td,th{padding:12px 2px;border-bottom:1px solid #ccd9d5}
+#rating{font-size:1.3rem;font-weight:bold;color:#105d50}
+#warning{color:#8b3600}
+</style>
+<header><h1><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#115950"/><circle cx="24" cy="17" r="8" fill="#ffd36a"/><path fill="white" d="M7 19Q15 18 23 24V38Q15 32 7 33M41 19Q33 18 25 24V38Q33 32 41 33"/></svg>하루 영어</h1><button id="size">글자 크게</button></header>
+<nav><button id="play" aria-pressed="true">단어 퀴즈</button><button id="stats" aria-pressed="false">학습 기록</button></nav>
+<main>
+<div class="row"><strong>난이도 선택</strong><span id="round"></span></div>
+<div id="levels"><button>하</button><button>중</button><button>상</button></div>
+<p id="warning" role="alert"></p>
+<section id="quiz">
+<article>
+<div id="score"></div>
+<div aria-live="polite"><p id="sentence" lang="en"></p><p id="meaning"></p></div>
+<form id="form">
+<label for="answer"><b>빈칸에 들어갈 영어 단어</b></label>
+<input id="answer" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="영어로 입력하세요" enterkeyhint="done">
+<p id="feedback" role="status"></p>
+<button class="primary" id="submit">정답 확인</button>
+</form>
+</article>
+<footer class="row"><button id="hint">첫 글자 힌트</button><button id="reset">다시 시작</button></footer>
+</section>
+<section id="records" hidden>
+<article><h2 id="title"></h2><p id="rating"></p><p id="total"></p>
+<details><summary>평가 기준 보기</summary>선택한 난이도에서 누적 10문제부터 평가합니다. 정답률 80% 이상은 상, 50% 이상은 중, 그 미만은 하입니다. 이 퀴즈의 단어 학습 지표입니다.</details>
+</article>
+<div id="history"></div>
+<p>기록은 이 기기의 현재 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 기록도 사라집니다.</p>
+</section>
+</main>
+<script>
+const bank=`
+I drink _ every morning.|매일 아침 물을 마셔요.|water
+I eat an _ after lunch.|점심 후에 사과 한 개를 먹어요.|apple
+Please open the _.|문을 열어 주세요.|door
+I take the _ to work.|버스를 타고 출근해요.|bus
+The _ is blue.|하늘이 파래요.|sky
+I read a _ at night.|밤에 책을 읽어요.|book
+My _ is on the table.|제 전화기는 탁자 위에 있어요.|phone
+We _ in the park.|우리는 공원에서 걸어요.|walk
+I like hot _.|따뜻한 차를 좋아해요.|tea
+My _ is very small.|제 가방은 아주 작아요.|bag
+I wash my _ before lunch.|점심 전에 손을 씻어요.|hands
+The _ is shining.|해가 빛나고 있어요.|sun
+I need some _ for my coffee.|커피에 넣을 우유가 좀 필요해요.|milk
+My _ is sleeping.|제 강아지는 자고 있어요.|dog
+I go to _ at ten.|열 시에 잠자리에 들어요.|bed
+
+Please keep the _.|영수증을 보관해 주세요.|receipt
+I forgot my _.|우산을 깜빡했어요.|umbrella
+We crossed the _.|우리는 다리를 건넜어요.|bridge
+I have a train _.|기차표가 있어요.|ticket
+Please turn _ at the corner.|모퉁이에서 왼쪽으로 도세요.|left
+I need to charge the _.|배터리를 충전해야 해요.|battery
+Can I _ your pen?|펜을 빌려도 될까요?|borrow
+The museum is closed on _.|박물관은 월요일에 문을 닫아요.|Monday
+Please speak more _.|좀 더 천천히 말씀해 주세요.|slowly
+We grow vegetables in our _.|우리는 정원에서 채소를 키워요.|garden
+The train leaves at _.|기차는 정오에 출발해요.|noon
+I have a bad _.|머리가 심하게 아파요.|headache
+I usually eat _ at seven.|보통 일곱 시에 아침을 먹어요.|breakfast
+This soup tastes too _.|이 수프는 너무 짜요.|salty
+What is your email _?|이메일 주소가 어떻게 되세요?|address
+
+I need to renew my _.|여권을 갱신해야 해요.|passport
+Could you _ a local restaurant?|현지 식당을 추천해 주시겠어요?|recommend
+Please confirm my hotel _.|호텔 예약을 확인해 주세요.|reservation/booking
+We had to _ the meeting until Friday.|회의를 금요일까지 연기해야 했어요.|postpone/delay
+This seat is very _.|이 좌석은 아주 편안해요.|comfortable
+Is breakfast _ in the price?|가격에 아침 식사가 포함되나요?|included
+Please check the departure _.|출발 일정을 확인해 주세요.|schedule
+I made an _ with my dentist.|치과 진료를 예약했어요.|appointment
+The weather is hard to _.|날씨는 예측하기 어려워요.|predict/forecast
+We need to _ the environment.|우리는 환경을 보호해야 해요.|protect
+Thank you for your _.|인내심을 갖고 기다려 주셔서 감사해요.|patience
+This medicine requires a _.|이 약은 처방전이 필요해요.|prescription
+Please keep your _ with you.|수하물을 곁에 두세요.|luggage/baggage
+We need your _ to enter.|들어가려면 당신의 허가가 필요해요.|permission/approval
+Could you explain the _ between them?|둘 사이의 차이를 설명해 주시겠어요?|difference
+`.trim().split(/\r?\n\r?\n/).map(group=>group.split(/\r?\n/).map(line=>line.split('|')))
+const $=id=>document.getElementById(id), names=['하','중','상']
+let data={level:0,days:{},sessions:[],big:false}
+function warn(){$('warning').textContent='저장할 수 없어 창을 닫으면 기록이 사라질 수 있습니다.'}
+try{data=JSON.parse(localStorage.getItem('dailyEnglish1'))||data}catch{warn()}
+function save(){try{localStorage.setItem('dailyEnglish1',JSON.stringify(data))}catch{warn()}}
+function today(){
+ const d=new Date()
+ return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
+}
+let s,q
+function draw(){
+ const pool=bank[data.level]
+ if(!s.queue.length){
+  s.queue=pool.map((_,i)=>i)
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[s.queue[i],s.queue[j]]=[s.queue[j],s.queue[i]]
+  }
+  if(s.queue.at(-1)===s.id)s.queue.reverse()
+ }
+ s.id=s.queue.pop()
+ s.entry=null
+ s.hint=false
+}
+function render(){
+ const l=data.level
+ s=data.sessions[l]??={count:0,right:0,queue:[]}
+ if(s.id==null)draw()
+ q=bank[l][s.id]
+ Array.from($('levels').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===l))
+ const done=s.entry!==null, answers=q[2].split('/'), correct=done&&answers.some(a=>a.toLowerCase()===s.entry.toLowerCase())
+ $('round').textContent=$('quiz').hidden?'':(s.count+Number(!done))+'번 문제'
+ $('score').textContent='시도 '+s.count+'회　·　정답 '+s.right+'개'
+ $('sentence').innerHTML=q[0].replace('_','<mark>'+(done?answers.find(a=>a.toLowerCase()===s.entry.toLowerCase())||answers[0]:'____')+'</mark>')
+ $('meaning').textContent=q[1]
+ $('answer').value=s.entry||''
+ $('answer').readOnly=done
+ $('feedback').className=correct?'good':''
+ $('feedback').textContent=done?(correct?'정답입니다!':'정답은 '+answers.join(' 또는 ')+'입니다.'):s.hint?'첫 글자는 '+answers[0][0]+'입니다.':''
+ $('hint').hidden=done
+ $('submit').textContent=done?'다음 문제':'정답 확인'
+ $('size').textContent=data.big?'기본 크기':'글자 크게'
+ document.documentElement.style.fontSize=data.big?'25px':'20px'
+ if($('quiz').hidden)historyView()
+ save()
+}
+function historyView(){
+ let count=0,right=0,rows=''
+ for(const day of Object.keys(data.days).sort().reverse()){
+  const r=data.days[day][data.level]
+  if(!r)continue
+  count+=r.count;right+=r.right
+  rows+='<tr><td>'+day.slice(2).replaceAll('-','.')+'</td><td>'+r.count+'</td><td>'+r.right+'</td><td>'+Math.round(100*r.right/r.count)+'%</td></tr>'
+ }
+ $('title').textContent='난이도 '+names[data.level]+' · 누적 단어 평가'
+ $('rating').textContent=count<10?'평가까지 '+(10-count)+'문제': '성취도 '+(right/count>=.8?'상':right/count>=.5?'중':'하')+' · '+(100*right/count).toFixed(1)+'%'
+ $('total').textContent='시도 '+count+'회 · 정답 '+right+'개'
+ $('history').innerHTML=rows?'<table><thead><tr><th>날짜</th><th>시도</th><th>정답</th><th>정답률</th></tr></thead><tbody>'+rows+'</tbody></table>':'아직 학습 기록이 없습니다.'
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ if(s.entry!==null){draw();render();$('answer').focus();return}
+ const word=$('answer').value.trim()
+ if(!/^[a-z]+$/i.test(word)){
+  $('feedback').textContent='영어 알파벳으로 한 단어를 입력해 주세요.'
+  $('answer').focus();return
+ }
+ s.entry=word
+ const day=data.days[today()]??={}
+ const row=day[data.level]??={count:0,right:0}
+ s.count++;row.count++
+ if(q[2].toLowerCase().split('/').includes(word.toLowerCase())){s.right++;row.right++}
+ $('answer').blur()
+ render()
+ $('submit').focus()
+}
+$('hint').onclick=()=>{s.hint=true;const value=$('answer').value;render();$('answer').value=value}
+$('reset').onclick=()=>{
+ if(confirm('현재 난이도의 시도와 정답 수를 0으로 되돌릴까요? 날짜별 기록과 평가는 유지됩니다.')){
+ data.sessions[data.level]=null;render()
+ }
+}
+$('size').onclick=()=>{const value=$('answer').value;data.big=!data.big;render();$('answer').value=value}
+Array.from($('levels').children).forEach((b,i)=>b.onclick=()=>{if(i!==data.level){data.level=i;render()}})
+function tab(records){
+ $('quiz').hidden=records
+ $('records').hidden=!records
+ $('play').setAttribute('aria-pressed',!records)
+ $('stats').setAttribute('aria-pressed',records)
+ $('round').textContent=records?'':(s.count+Number(s.entry===null))+'번 문제'
+ if(records)historyView()
+}
+$('play').onclick=()=>tab(false)
+$('stats').onclick=()=>tab(true)
+render()
+if(location.protocol==='https:'||location.hostname==='localhost'){
+ const link=document.createElement('link')
+ link.rel='manifest';link.href='./app.webmanifest';document.head.append(link)
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+}
+</script>
+</html>
